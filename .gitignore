@@ -1,0 +1,11 @@
+bin/
+obj/
+TestResults/
+.vs/
+.dotnet/
+.mysql/
+.env
+.env.*
+!.env.example
+*.user
+*.suo

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Skud.Web/Skud.Web.csproj" />
+  <Project Path="tests/Skud.Web.Tests/Skud.Web.Tests.csproj" />
+</Solution>
