@@ -22,8 +22,9 @@ form {
     margin-bottom: 1rem;
 }
 label { display: grid; gap: .35rem; font-weight: 600; font-size: .9rem; }
-input, button { font: inherit; min-height: 42px; border-radius: 6px; }
-input { width: 100%; padding: .45rem .65rem; border: 1px solid #8da5a7; color: inherit; }
+input, select, button { font: inherit; min-height: 42px; border-radius: 6px; }
+input, select { width: 100%; padding: .45rem .65rem; border: 1px solid #8da5a7; color: inherit; }
+.simulator-form { max-width: 800px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; }
 button { background: #126069; color: #fff; border: 0; padding: .45rem .9rem; cursor: pointer; }
 a { color: #075e67; }
 .secondary { background: #e9f2f2; color: #075e67; }
@@ -40,5 +41,6 @@ td:not(:first-child) { white-space: nowrap; }
 @media (max-width: 860px) {
     main { padding-top: 1.6rem; }
     form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .simulator-form { grid-template-columns: 1fr; }
     form label:first-child, .actions { grid-column: 1 / -1; }
 }

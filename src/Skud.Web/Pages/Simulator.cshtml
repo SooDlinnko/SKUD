@@ -1,0 +1,76 @@
+@page
+@model Skud.Web.Pages.SimulatorModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Симулятор проходной</title>
+    <link rel="stylesheet" href="~/journal.css" asp-append-version="true">
+</head>
+<body>
+    <main>
+        <header>
+            <h1>Симулятор проходной</h1>
+            <p><a asp-page="/Index">Вернуться в журнал</a></p>
+        </header>
+        @if (Model.Error is not null)
+        {
+            <p class="message" role="alert">@Model.Error</p>
+        }
+        @if (Model.Employees.Count > 0)
+        {
+            <form method="post" asp-page="/Simulator" class="simulator-form" id="simulator">
+                <label>Сотрудник
+                    <select asp-for="EmployeeId" required>
+                        <option value="">Выберите сотрудника</option>
+                        @foreach (var employee in Model.Employees)
+                        {
+                            <option value="@employee.Id">@employee.FullName (ID @employee.Id)</option>
+                        }
+                    </select>
+                </label>
+                <label>Событие
+                    <select asp-for="EventKind" required>
+                        <option value="">Выберите событие</option>
+                        <option value="entry">Вход</option>
+                        <option value="exit">Выход</option>
+                        <option value="denied">Отказ во входе</option>
+                    </select>
+                </label>
+                <button type="submit">Подтвердить</button>
+            </form>
+            <p id="simulator-status" role="status" hidden></p>
+            <script>
+                const simulator = document.getElementById('simulator');
+                const status = document.getElementById('simulator-status');
+                const submit = simulator.querySelector('button');
+                simulator.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    if (submit.disabled) return;
+                    submit.disabled = true;
+                    status.hidden = false;
+                    status.textContent = 'Отправляем событие…';
+                    try {
+                        const response = await fetch(simulator.action, {
+                            method: 'POST',
+                            body: new FormData(simulator)
+                        });
+                        const result = await response.json();
+                        status.textContent = result.message;
+                    } catch {
+                        status.textContent = 'Не удалось получить ответ сервера. Проверьте журнал перед повторной отправкой.';
+                    } finally {
+                        submit.disabled = false;
+                    }
+                });
+            </script>
+        }
+        else if (Model.Error is null)
+        {
+            <p class="message">В справочнике пока нет сотрудников. Загрузите тестовый файл, чтобы начать.</p>
+        }
+    </main>
+</body>
+</html>

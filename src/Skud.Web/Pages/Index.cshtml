@@ -14,6 +14,7 @@
         <header>
             <h1>Журнал отметок</h1>
             <p>СКУД «Стройпарк» · время Томска</p>
+            <p><a asp-page="/Simulator">Открыть симулятор проходной</a></p>
         </header>
         <form method="get" asp-page="/Index">
             <label>ФИО сотрудника
@@ -32,6 +33,7 @@
             </div>
         </form>
 
+        <section id="journal-results" aria-label="Результаты журнала">
         @if (Model.Error is not null)
         {
             <p class="message" role="alert">@Model.Error</p>
@@ -93,6 +95,39 @@
                 }
             </nav>
         }
+        </section>
     </main>
+    <script>
+        let updates;
+        let refreshing = false;
+        let pendingRefresh = false;
+        async function refreshJournal() {
+            pendingRefresh = true;
+            if (refreshing) return;
+            refreshing = true;
+            try {
+                while (pendingRefresh) {
+                    pendingRefresh = false;
+                    const response = await fetch(location.href, { cache: 'no-store' });
+                    if (!response.ok) continue;
+                    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                    const results = page.getElementById('journal-results');
+                    if (results) document.getElementById('journal-results').replaceWith(results);
+                }
+            } catch {
+                // A reconnect or the next event will fetch the latest page.
+            } finally {
+                refreshing = false;
+            }
+        }
+        function connectJournal() {
+            updates = new EventSource('@Url.Content("~/journal-updates")');
+            updates.addEventListener('open', refreshJournal);
+            updates.addEventListener('message', refreshJournal);
+        }
+        connectJournal();
+        addEventListener('pagehide', () => updates.close());
+        addEventListener('pageshow', (event) => { if (event.persisted) connectJournal(); });
+    </script>
 </body>
 </html>
