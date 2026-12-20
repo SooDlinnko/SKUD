@@ -1,16 +1,20 @@
 param(
     [string]$MySqlHome,
     [ValidateRange(1024, 65535)]
-    [int]$Port = 3307
+    [int]$Port = 3307,
+    [string]$StateDirectory
 )
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $local = Join-Path $repo '.mysql'
-$localBootstrap = Join-Path $local 'bootstrap.sql'
 if (-not $MySqlHome) {
     $MySqlHome = Join-Path $local 'mysql-8.4.13.1-winx64'
 }
+if ($StateDirectory) {
+    $local = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($StateDirectory)
+}
+$localBootstrap = Join-Path $local 'bootstrap.sql'
 $server = Join-Path $MySqlHome 'bin/mysqld.exe'
 $client = Join-Path $MySqlHome 'bin/mysql.exe'
 if (-not (Test-Path -LiteralPath $server) -or -not (Test-Path -LiteralPath $client)) {
@@ -36,9 +40,16 @@ function Test-DevDatabase {
     return ($LASTEXITCODE -eq 0)
 }
 
+if (Test-Path -LiteralPath $clientConfig) {
+    $configuredPort = (Select-String -LiteralPath $clientConfig -Pattern '^port=(\d+)$').Matches.Groups[1].Value
+    if ($configuredPort -ne "$Port") {
+        throw "The existing database is configured for port $configuredPort. Rerun with -Port $configuredPort."
+    }
+}
+
 if (Test-DevDatabase) {
     [IO.File]::Delete($localBootstrap)
-    Write-Output 'MySQL is already running. Connection settings are in .mysql/client.ini.'
+    Write-Output "MySQL is already running at 127.0.0.1:$Port."
     return
 }
 
@@ -79,10 +90,6 @@ protocol=TCP
 
 if (-not (Test-Path -LiteralPath $clientConfig)) {
     throw 'The local data directory exists but .mysql/client.ini is missing.'
-}
-$configuredPort = (Select-String -LiteralPath $clientConfig -Pattern '^port=(\d+)$').Matches.Groups[1].Value
-if ($configuredPort -ne "$Port") {
-    throw "The existing database is configured for port $configuredPort. Rerun with -Port $configuredPort."
 }
 
 $configuration = @"
