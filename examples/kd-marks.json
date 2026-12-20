@@ -1,0 +1,5 @@
+[
+  {"source":"KD-C3-DEMO","point":"Турникет 1","eventId":201,"employeeId":1,"lastName":"Иванов","firstName":"Иван","patronymic":"Иванович","occurredAt":"2026-12-02T08:10:00+07:00","direction":"in","eventType":"passage"},
+  {"source":"KD-C3-DEMO","point":"Турникет 1","eventId":202,"employeeId":2,"lastName":"Иванов","firstName":"Иван","patronymic":"Иванович","occurredAt":"2026-12-02T08:12:00+07:00","direction":"in","eventType":"denied"},
+  {"source":"KD-C3-DEMO","point":"Турникет 1","eventId":203,"employeeId":1,"lastName":"Иванов","firstName":"Иван","patronymic":"Иванович","occurredAt":"2026-12-02T17:40:00+07:00","direction":"out","eventType":"passage"}
+]

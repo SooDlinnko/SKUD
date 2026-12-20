@@ -6,7 +6,7 @@ using MySqlConnector;
 namespace Skud.Web.Import;
 
 public sealed record AccessMark(long EventId, long EmployeeId, string LastName, string FirstName,
-    string? Patronymic, DateTime OccurredUtc);
+    string? Patronymic, DateTime OccurredUtc, string Source, string? Point, string Direction, string EventType);
 
 public static class EventImport
 {
@@ -33,21 +33,33 @@ public static class EventImport
                 item.TryGetProperty(field, out var value) && value.ValueKind == JsonValueKind.String
                     ? value.GetString() : null;
 
-            string? NamePart(string field, bool optional = false)
+            string? Text(string field, int maxLength, bool optional = false)
             {
                 if (optional && (!item.TryGetProperty(field, out var value) || value.ValueKind == JsonValueKind.Null))
                     return null;
                 var part = Field(field)?.Trim();
-                if (string.IsNullOrEmpty(part) || part.Length > 255)
+                if (string.IsNullOrEmpty(part) || part.Length > maxLength)
                     throw new InvalidDataException($"Строка {row}: проверьте {field}.");
                 return part;
             }
+
+            string Choice(string field, params string[] allowed)
+            {
+                var value = Text(field, 24, optional: true) ?? "unknown";
+                if (!allowed.Contains(value, StringComparer.Ordinal))
+                    throw new InvalidDataException($"Строка {row}: неизвестное значение {field}.");
+                return value;
+            }
+
             var time = Field("occurredAt");
             if (!DateTimeOffset.TryParseExact(time, ["yyyy-MM-dd'T'HH:mm:sszzz", "yyyy-MM-dd'T'HH:mm:ss'Z'"],
                 CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var occurred))
                 throw new InvalidDataException($"Строка {row}: occurredAt требует даты и времени со смещением.");
-            yield return new AccessMark(Id("eventId"), Id("employeeId"), NamePart("lastName")!,
-                NamePart("firstName")!, NamePart("patronymic", optional: true), occurred.UtcDateTime);
+            yield return new AccessMark(Id("eventId"), Id("employeeId"), Text("lastName", 255)!,
+                Text("firstName", 255)!, Text("patronymic", 255, optional: true), occurred.UtcDateTime,
+                Text("source", 64, optional: true) ?? "", Text("point", 128, optional: true),
+                Choice("direction", "in", "out", "unknown"),
+                Choice("eventType", "passage", "denied", "access_granted", "other", "unknown"));
         }
     }
 
@@ -89,16 +101,17 @@ public static class EventImport
                 try
                 {
                     await db.ExecuteAsync("""
-                        INSERT INTO access_marks (event_id, employee_id, occurred_utc)
-                        VALUES (@EventId, @EmployeeId, @OccurredUtc)
+                        INSERT INTO access_marks (source_code, event_id, employee_id, occurred_utc, point_code, direction, event_type)
+                        VALUES (@Source, @EventId, @EmployeeId, @OccurredUtc, @Point, @Direction, @EventType)
                         """, mark, tx);
                     added++;
                 }
                 catch (MySqlException ex) when (ex.Number == 1062)
                 {
                     var same = await db.QuerySingleAsync<int>("""
-                        SELECT employee_id = @EmployeeId AND occurred_utc = @OccurredUtc FROM access_marks
-                        WHERE event_id = @EventId FOR UPDATE
+                        SELECT employee_id = @EmployeeId AND occurred_utc = @OccurredUtc
+                            AND (point_code <=> @Point) AND direction = @Direction AND event_type = @EventType
+                        FROM access_marks WHERE source_code = @Source AND event_id = @EventId FOR UPDATE
                         """, mark, tx);
                     if (same != 1)
                         throw new InvalidDataException($"Конфликт данных для eventId {mark.EventId}.");

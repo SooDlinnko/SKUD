@@ -36,9 +36,11 @@
 
 ## Веб-журнал
 
-После запуска MySQL и применения миграций из раздела ниже запустите журнал из корня репозитория командой `.\scripts\Start-WebJournal.ps1`. Откройте http://127.0.0.1:5080/. Пример в `examples/marks.json` даёт две отметки за 1 декабря 2026 года после импорта.
+После запуска MySQL и применения миграций из раздела ниже запустите журнал из корня репозитория командой `.\scripts\Start-WebJournal.ps1`. Откройте http://127.0.0.1:5080/. Импорт `examples/kd-marks.json` даёт три тестовых события за 2 декабря 2026 года. Выберите эту дату в обоих полях. В журнале будут вход, выход и отказ, а в CSV — две строки проходов.
 
 Поиск работает по части ФИО. Обе выбранные даты включаются в период по времени Томска. Для своего подключения можно задать `ConnectionStrings__Skud` перед обычным запуском приложения.
+
+Кнопка «Скачать CSV проходов» применяет эти же фильтры ко всем страницам журнала и выбирает события с типом `passage`. Файл содержит ФИО, дату и время по Томску. Формат файла — UTF-8 с BOM и разделителем `;`.
 
 ## Импорт тестовых отметок
 
@@ -50,14 +52,17 @@
 $mysql = '.\.mysql\mysql-8.4.13.1-winx64\bin\mysql.exe'
 Get-Content -Raw db/001_access_marks.sql | & $mysql --defaults-file=.mysql/client.ini
 Get-Content -Raw db/002_employee_names.sql | & $mysql --defaults-file=.mysql/client.ini
+Get-Content -Raw db/003_event_details.sql | & $mysql --defaults-file=.mysql/client.ini
 $config = ConvertFrom-StringData ((Get-Content .mysql/client.ini | Where-Object { $_ -match '=' }) -join [Environment]::NewLine)
 $env:ConnectionStrings__Skud = "Server=$($config.host);Port=$($config.port);Database=$($config.database);User ID=$($config.user);Password=$($config.password)"
-& .\.dotnet\dotnet.exe run --project src/Skud.Web -- import-json examples/marks.json
+& .\.dotnet\dotnet.exe run --project src/Skud.Web -- import-json examples/kd-marks.json
 ```
 
 Повтор того же события пропускается. Если под прежним `eventId` пришли другие данные события или имя для прежнего `employeeId` отличается от справочника, импорт сообщает о конфликте и откатывает изменения всего файла.
 
 Миграцию 002 применяют при остановленном импорте. Она переносит старые ФИО в порядке «фамилия имя [отчество]» и сохраняет идентификаторы и время отметок. При нескольких вариантах имени для одного сотрудника или неоднозначной записи миграция останавливается до изменения таблиц. Повторный запуск после успешной миграции допустим.
+
+Файл `examples/kd-marks.json` составлен по смыслу событий, описанному в документации KD. Это синтетический формат, который принимает наше приложение. Поля `source` и `point` задают источник и точку, `direction` — `in`, `out` или `unknown`, `eventType` — `passage`, `denied`, `access_granted`, `other` или `unknown`. Идентификатор отметки уникален в пределах источника. Миграция 003 сохраняет старые отметки с неизвестным типом и направлением. Такие отметки продолжают отображаться в журнале.
 
 ## Проверка перед публикацией ветки
 

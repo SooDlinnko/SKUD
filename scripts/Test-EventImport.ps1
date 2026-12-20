@@ -17,8 +17,10 @@ try {
     & $sdk build src/Skud.Web/Skud.Web.csproj --nologo
     if ($LASTEXITCODE) { throw 'Build failed.' }
     Query (Get-Content db/001_access_marks.sql -Raw)
-    Get-Content db/002_employee_names.sql -Raw | & $mysql --defaults-file=.mysql/client.ini
-    if ($LASTEXITCODE) { throw 'Employee name migration failed.' }
+    foreach ($migration in 'db/002_employee_names.sql', 'db/003_event_details.sql') {
+        Get-Content $migration -Raw | & $mysql --defaults-file=.mysql/client.ini
+        if ($LASTEXITCODE) { throw "Migration failed: $migration" }
+    }
     $config = ConvertFrom-StringData ((Get-Content .mysql/client.ini | Where-Object { $_ -match '=' }) -join [Environment]::NewLine)
     $env:ConnectionStrings__Skud = "Server=$($config.host);Port=$($config.port);Database=$($config.database);User ID=$($config.user);Password=$($config.password)"
     $dll = 'src/Skud.Web/bin/Debug/net10.0/Skud.Web.dll'

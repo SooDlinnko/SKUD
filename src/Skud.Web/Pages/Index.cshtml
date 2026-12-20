@@ -27,6 +27,7 @@
             </label>
             <div class="actions">
                 <button type="submit">Найти</button>
+                <button type="submit" name="handler" value="Csv" class="secondary">Скачать CSV проходов</button>
                 <a asp-page="/Index">Сбросить</a>
             </div>
         </form>
@@ -44,7 +45,17 @@
             <div class="table-wrap">
                 <table aria-label="Отметки сотрудников">
                     <thead>
-                        <tr><th scope="col">ФИО</th><th scope="col">Дата</th><th scope="col">Время</th><th scope="col">ID сотрудника</th><th scope="col">ID отметки</th></tr>
+                        <tr>
+                            <th scope="col">ФИО</th>
+                            <th scope="col">Дата</th>
+                            <th scope="col">Время</th>
+                            <th scope="col">Событие</th>
+                            <th scope="col">Направление</th>
+                            <th scope="col">Точка</th>
+                            <th scope="col">Источник</th>
+                            <th scope="col">ID сотрудника</th>
+                            <th scope="col">ID отметки</th>
+                        </tr>
                     </thead>
                     <tbody>
                         @foreach (var row in Model.Rows)
@@ -54,6 +65,10 @@
                                 <td>@row.FullName</td>
                                 <td>@local.ToString("dd.MM.yyyy")</td>
                                 <td>@local.ToString("HH:mm:ss")</td>
+                                <td>@row.EventLabel</td>
+                                <td>@row.DirectionLabel</td>
+                                <td>@(row.Point ?? "—")</td>
+                                <td>@(row.Source.Length > 0 ? row.Source : "—")</td>
                                 <td>@row.EmployeeId</td>
                                 <td>@row.EventId</td>
                             </tr>

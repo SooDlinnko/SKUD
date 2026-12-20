@@ -26,6 +26,8 @@ input, button { font: inherit; min-height: 42px; border-radius: 6px; }
 input { width: 100%; padding: .45rem .65rem; border: 1px solid #8da5a7; color: inherit; }
 button { background: #126069; color: #fff; border: 0; padding: .45rem .9rem; cursor: pointer; }
 a { color: #075e67; }
+.secondary { background: #e9f2f2; color: #075e67; }
+.actions { flex-wrap: wrap; }
 .actions, nav { display: flex; align-items: center; gap: .85rem; }
 nav { margin-top: 1rem; }
 .message { padding: 1rem; }
@@ -35,7 +37,7 @@ th, td { padding: .75rem 1rem; text-align: left; }
 th { background: #e9f2f2; white-space: nowrap; }
 td { border-top: 1px solid #e2eaea; }
 td:not(:first-child) { white-space: nowrap; }
-@media (max-width: 710px) {
+@media (max-width: 860px) {
     main { padding-top: 1.6rem; }
     form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     form label:first-child, .actions { grid-column: 1 / -1; }
