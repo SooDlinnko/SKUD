@@ -1,11 +1,83 @@
 @page
+@model Skud.Web.Pages.IndexModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 <!doctype html>
 <html lang="ru">
 <head>
     <meta charset="utf-8">
-    <title>СКУД</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Журнал отметок СКУД</title>
+    <link rel="stylesheet" href="~/journal.css" asp-append-version="true">
 </head>
 <body>
-    <h1>СКУД</h1>
+    <main>
+        <header>
+            <h1>Журнал отметок</h1>
+            <p>СКУД «Стройпарк» · время Томска</p>
+        </header>
+        <form method="get" asp-page="/Index">
+            <label>ФИО сотрудника
+                <input type="search" name="search" value="@Model.Search" placeholder="Например, Иванов">
+            </label>
+            <label>С даты
+                <input type="date" name="from" value="@Model.From">
+            </label>
+            <label>По дату
+                <input type="date" name="to" value="@Model.To">
+            </label>
+            <div class="actions">
+                <button type="submit">Найти</button>
+                <a asp-page="/Index">Сбросить</a>
+            </div>
+        </form>
+
+        @if (Model.Error is not null)
+        {
+            <p class="message" role="alert">@Model.Error</p>
+        }
+        else if (Model.Rows.Count == 0)
+        {
+            <p class="message">Отметок по этим условиям нет.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table aria-label="Отметки сотрудников">
+                    <thead>
+                        <tr><th scope="col">ФИО</th><th scope="col">Дата</th><th scope="col">Время</th><th scope="col">ID сотрудника</th><th scope="col">ID отметки</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            var local = row.LocalTime;
+                            <tr>
+                                <td>@row.FullName</td>
+                                <td>@local.ToString("dd.MM.yyyy")</td>
+                                <td>@local.ToString("HH:mm:ss")</td>
+                                <td>@row.EmployeeId</td>
+                                <td>@row.EventId</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        @if (Model.Error is null && (Model.HasNext || Model.CurrentPage > 1))
+        {
+            <nav aria-label="Страницы журнала">
+                @if (Model.CurrentPage > 1)
+                {
+                    <a asp-page="/Index" asp-route-search="@Model.Search" asp-route-from="@Model.From"
+                       asp-route-to="@Model.To" asp-route-p="@(Model.CurrentPage - 1)">Назад</a>
+                }
+                <span>Страница @Model.CurrentPage</span>
+                @if (Model.HasNext)
+                {
+                    <a asp-page="/Index" asp-route-search="@Model.Search" asp-route-from="@Model.From"
+                       asp-route-to="@Model.To" asp-route-p="@(Model.CurrentPage + 1)">Далее</a>
+                }
+            </nav>
+        }
+    </main>
 </body>
 </html>
