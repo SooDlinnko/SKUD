@@ -1,0 +1,13 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    var page = ViewContext.RouteData.Values["page"] as string;
+}
+<header class="app-header">
+    <div class="app-header-inner">
+        <a class="brand" asp-page="/Index">СТРОЙПАРК <span>СКУД</span></a>
+        <nav class="app-nav" aria-label="Разделы приложения">
+            <a asp-page="/Index" aria-current="@(page == "/Index" ? "page" : null)">Журнал</a>
+            <a asp-page="/Simulator" aria-current="@(page == "/Simulator" ? "page" : null)">Симулятор</a>
+        </nav>
+    </div>
+</header>

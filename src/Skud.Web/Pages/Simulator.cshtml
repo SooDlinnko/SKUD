@@ -10,10 +10,10 @@
     <link rel="stylesheet" href="~/journal.css" asp-append-version="true">
 </head>
 <body>
+    <partial name="_AppHeader" />
     <main>
-        <header>
+        <header class="page-heading">
             <h1>Симулятор проходной</h1>
-            <p><a asp-page="/Index">Вернуться в журнал</a></p>
         </header>
         @if (Model.Error is not null)
         {
@@ -39,7 +39,7 @@
                         <option value="denied">Отказ во входе</option>
                     </select>
                 </label>
-                <button type="submit">Подтвердить</button>
+                <button type="submit" class="primary">Подтвердить</button>
             </form>
             <p id="simulator-status" role="status" hidden></p>
             <script>
